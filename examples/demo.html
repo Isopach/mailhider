@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>mailhider demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font: 16px/1.55 system-ui, -apple-system, sans-serif;
+      max-width: 720px;
+      margin: 4rem auto;
+      padding: 0 1rem;
+      color: #1d2330;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+    h2 { font-size: 1.05rem; margin-top: 2rem; color: #555; font-weight: 600; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    pre {
+      background: #f5f6fa;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid #e4e7ef;
+      white-space: pre-wrap;
+    }
+    .row { padding: 1rem 0; border-bottom: 1px solid #eee; }
+    .mh-email { color: #6e3cff; font-weight: 500; }
+    a.button {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: #6e3cff;
+      color: white;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    .scraper-sim {
+      background: #1d2330;
+      color: #b8e6c0;
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>mailhider demo</h1>
+  <p>
+    The real email addresses behind each link below do <em>not</em> appear
+    anywhere in the HTML source of this page. What you'll see in View Source
+    is the readable fallback (<code>user&#91;at&#93;domain&#91;dot&#93;tld</code>).
+    designed to be human-friendly but invisible to scrapers that regex for the
+    <code>&#64;</code> pattern.
+  </p>
+  <p>Click any of the links below to verify the <code>mailto:</code> is assembled correctly.</p>
+
+  <h2>1. Default (empty span, JS fills in the address)</h2>
+  <div class="row">
+    <p>Contact: <span class="mh-email" data-u="olleh" data-d="moc.elpmaxe"><noscript>Enable JavaScript to view email.</noscript></span></p>
+    <p style="font-size:.85rem;color:#888;">No visible text in source. nothing for scrapers to extract, even ones that match <code>&#91;at&#93;</code>/<code>&#91;dot&#93;</code> variants.</p>
+  </div>
+
+  <h2>2. With a custom label</h2>
+  <div class="row">
+    <p>Talk to sales: <span class="mh-email" data-u="selas" data-d="moc.elpmaxe">Get a quote</span></p>
+  </div>
+
+  <h2>3. Click-to-reveal (defeats JS-running scrapers)</h2>
+  <div class="row">
+    <p>Need help? <span class="mh-email" data-u="troppus" data-d="moc.elpmaxe" data-mh-mode="click">Reveal support email</span></p>
+  </div>
+
+  <h2>4. With mailto subject</h2>
+  <div class="row">
+    <p>Pricing inquiry: <span class="mh-email" data-u="selas" data-d="moc.elpmaxe" data-mh-subject="Pricing inquiry">Send pricing question</span></p>
+  </div>
+
+  <h2>5. Pre-existing anchor (preserves your button styling)</h2>
+  <div class="row">
+    <a class="mh-email button" data-u="olleh" data-d="moc.elpmaxe">Email us</a>
+  </div>
+
+  <h2>6. Bracket fallback (opt-in, no-JS friendly but readable to smart scrapers)</h2>
+  <div class="row">
+    <p>Legacy mode: <span class="mh-email" data-u="ofni" data-d="moc.elpmaxe">info&#91;at&#93;example&#91;dot&#93;com</span></p>
+    <p style="font-size:.85rem;color:#888;">Defeats basic <code>&#64;</code>-regex scrapers but not <code>&#91;at&#93;</code>/<code>&#91;dot&#93;</code>-aware ones. Useful when JS-disabled accessibility matters more than maximum obfuscation.</p>
+  </div>
+
+  <h2>Verify it yourself</h2>
+  <p>
+    Don't take my word for it. Open this page's raw source. either with View Source
+    (Ctrl+U) in your browser, or with curl from your terminal:
+  </p>
+  <pre>curl -s https://your-server/demo.html | less</pre>
+  <p>
+    Below is the same raw HTML dumped verbatim. the actual bytes you'd download.
+    Hit Ctrl+F and search for <code>&#64;</code>. The only matches you'll find
+    are in this paragraph (where I'm describing what to search for), the
+    <code>&#91;at&#93;</code> bracket fallbacks, and the <code>mailto:</code>-related
+    paragraph copy above. The email addresses behind the five obfuscated links. the
+    actual <code>user&#64;domain.tld</code> form a scraper looks for. are nowhere
+    in this dump.
+  </p>
+  <p>
+    Highlighted matches (red) are anywhere on this page that the standard email
+    regex <code>[a-z0-9._%+-]+&#64;[a-z0-9.-]+\.[a-z]&#123;2,&#125;</code> hits.
+    Read them and confirm they're all part of the prose, not the obfuscated
+    links.
+  </p>
+  <pre id="raw-source" style="max-height:400px;overflow:auto;">Fetching this page's raw source…</pre>
+  <p id="match-count" style="font-family:ui-monospace,monospace;font-size:.9rem;color:#555;"></p>
+
+  <script>
+    (function () {
+      var re = /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g;
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      fetch(window.location.href)
+        .then(function (r) { return r.text(); })
+        .then(function (html) {
+          var matches = html.match(re) || [];
+          // Highlight every match in the displayed source so reader can scan visually.
+          var highlighted = escapeHtml(html).replace(
+            /([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/g,
+            '<mark style="background:#ff7575;color:#000;padding:0 2px;">$1</mark>'
+          );
+          document.getElementById('raw-source').innerHTML = highlighted;
+          var summary = document.getElementById('match-count');
+          if (matches.length === 0) {
+            summary.textContent = 'Regex hits in raw source: 0.';
+          } else {
+            summary.innerHTML = 'Regex hits in raw source: ' + matches.length +
+              ' &mdash; ' + matches.map(function (m) { return '<code>' + escapeHtml(m) + '</code>'; }).join(', ') +
+              '. Read each one in context above to confirm they\'re prose, not obfuscated links.';
+          }
+        })
+        .catch(function () {
+          document.getElementById('raw-source').textContent =
+            'Could not fetch own source (likely a file:// CORS restriction). Serve this file over a local web server. e.g. `python3 -m http.server`. and reload.';
+        });
+    })();
+  </script>
+
+  <!--
+    Self-contained decoder. In a real site you'd include this once via
+    <script src="https://unpkg.com/mailhider/dist/browser.js"></script>
+    instead of pasting it inline. This is here so the demo works without
+    any build step.
+  -->
+  <script>
+    (function () {
+      function decode(root) {
+        var els = (root || document).querySelectorAll('.mh-email');
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (el.dataset.mhDecoded) continue;
+          var u = (el.dataset.u || '').split('').reverse().join('');
+          var d = (el.dataset.d || '').split('').reverse().join('');
+          if (!u || !d) continue;
+          var addr = u + '@' + d;
+          var subj = el.dataset.mhSubject;
+          var href = 'mailto:' + addr + (subj ? '?subject=' + encodeURIComponent(subj) : '');
+          var mode = el.dataset.mhMode || 'reverse';
+
+          if (mode === 'click' && el.tagName !== 'A') {
+            (function (e, h, a) {
+              e.setAttribute('role', 'button');
+              e.setAttribute('tabindex', '0');
+              e.style.cursor = 'pointer';
+              function reveal() {
+                var anchor = document.createElement('a');
+                anchor.href = h;
+                anchor.textContent = a;
+                e.innerHTML = '';
+                e.appendChild(anchor);
+                e.dataset.mhDecoded = '1';
+                anchor.click();
+              }
+              e.addEventListener('click', reveal, { once: true });
+              e.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); reveal(); }
+              });
+            })(el, href, addr);
+            continue;
+          }
+
+          if (el.tagName === 'A') {
+            el.setAttribute('href', href);
+            var slot = el.querySelector('.mh-email-display');
+            if (slot) {
+              slot.textContent = addr;
+            } else if (!(el.textContent || '').trim()) {
+              el.textContent = addr;
+            }
+          } else {
+            var anchor = document.createElement('a');
+            anchor.href = href;
+            anchor.textContent = addr;
+            el.innerHTML = '';
+            el.appendChild(anchor);
+          }
+          el.dataset.mhDecoded = '1';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { decode(document); });
+      } else {
+        decode(document);
+      }
+    })();
+  </script>
+</body>
+</html>

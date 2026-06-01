@@ -1,0 +1,79 @@
+{
+  "name": "mailhider",
+  "version": "0.1.0",
+  "description": "Hide email addresses on the web so scrapers can't read them. Zero runtime dependencies, click-to-reveal mode, ~1 KB.",
+  "keywords": [
+    "email",
+    "obfuscation",
+    "mailto",
+    "anti-spam",
+    "anti-scraper",
+    "scraper",
+    "privacy",
+    "hide-email",
+    "mailhide",
+    "email-hider",
+    "spam-protection"
+  ],
+  "homepage": "https://github.com/isopach/mailhider",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/isopach/mailhider.git"
+  },
+  "bugs": {
+    "url": "https://github.com/isopach/mailhider/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Koh You Liang",
+    "url": "https://github.com/isopach"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js",
+      "require": "./dist/browser.cjs"
+    },
+    "./runtime": "./dist/runtime.js"
+  },
+  "bin": {
+    "mailhider": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "demo": "node --experimental-vm-modules dist/cli.js hi@example.com",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^28.0.3",
+    "@types/node": "^20.11.0",
+    "jsdom": "^29.1.1",
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
