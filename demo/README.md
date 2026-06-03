@@ -2,20 +2,29 @@
 
 A single self-contained `index.html` that demonstrates the three modes and runs a live scraper-style regex over its own HTML source so visitors can see what a bot would find.
 
-## Deploy
+**Live at:** https://mailhider.isopach.dev/
 
-Anywhere that serves static files. The page re-fetches itself over HTTP to read the raw source, so it must be served (not opened as a `file://` URL) for the "what a scraper sees" section to populate.
+## Current deployment
 
-### GitHub Pages
+Cloudflare Pages, connected to this repo. Project name `mailhider`, production branch `main`, build command empty, build output directory `demo`. Auto-deploys on every push to `main`.
 
-In repo Settings → Pages → set source to "Deploy from a branch", branch `main`, folder `/demo`. Site lives at `https://isopach.github.io/mailhider/`.
+The custom domain `mailhider.isopach.dev` is configured under the Pages project → Custom domains. The isopach.dev DNS zone lives at Namecheap, so the linkage is a CNAME at the registrar:
 
-### Cloudflare Pages
+```
+mailhider  CNAME  mailhider-bfh.pages.dev
+```
 
-Connect the repo, set build output to `demo/`, leave build command empty. Custom domain `mailhider.isopach.dev` (or similar) in the project settings.
+Cloudflare verifies via HTTP-01 and issues the TLS cert automatically (~5–30 min after the CNAME goes live).
 
-### isopach.dev subdir
+## Re-deploying elsewhere
 
-Copy `demo/index.html` to `mailhider/index.html` under whatever the isopach.dev static root is and link from the site nav.
+The demo is a single static HTML file. Any static host works as long as it serves over HTTP/HTTPS (the page does a same-origin `fetch(window.location.href)` to read its own source bytes, which won't work from a `file://` URL).
 
-The page loads the runtime from `https://unpkg.com/mailhider/dist/browser.js`, so it always reflects the latest published version with no rebuild required.
+Notes on common alternatives:
+- **GitHub Pages**: only serves from `/` or `/docs`. Rename this folder to `docs/` if you want to switch.
+- **Vercel / Netlify**: connect repo, set root directory to `demo`, no build command.
+- **Cloudflare Workers**: don't bother. Workers custom domains require the zone to be on Cloudflare DNS, which Pages doesn't.
+
+## Runtime source
+
+The page loads the decoder runtime from `https://unpkg.com/mailhider/dist/browser.js`, so it always reflects the latest published version with no rebuild required. To pin a specific version (e.g. for a permanent demo of a particular release), change the script tag in `index.html` to `https://unpkg.com/mailhider@0.2.0/dist/browser.js`.

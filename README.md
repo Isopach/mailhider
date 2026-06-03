@@ -6,7 +6,7 @@
 [![bundle size](https://img.shields.io/bundlephobia/minzip/mailhider)](https://bundlephobia.com/package/mailhider)
 [![license](https://img.shields.io/npm/l/mailhider.svg)](./LICENSE)
 
-**[Live demo →](https://isopach.github.io/mailhider/)** &middot; **[npm](https://www.npmjs.com/package/mailhider)** &middot; **[Report a bug](https://github.com/isopach/mailhider/issues)**
+**[Live demo →](https://mailhider.isopach.dev/)** &middot; **[npm](https://www.npmjs.com/package/mailhider)** &middot; **[Report a bug](https://github.com/isopach/mailhider/issues)**
 
 Put a `mailto:` link on a public page and a scraper will harvest it within hours. mailhider stores the address reversed in `data-*` attributes and reassembles it client-side, so a regex over your HTML source finds nothing while real visitors get a normal clickable link. Optional click-to-reveal mode raises the cost further by withholding the address until a real user interacts with the element.
 
@@ -86,7 +86,7 @@ What this library does **not** do:
 - Cover off-page exposure. If your address still appears in `feed.xml`, JSON-LD blocks, `sitemap.xml`, or Open Graph tags, scrapers will find it there. Remove or blank those at the source.
 - Cover image-rendered or PDF-attached emails. For maximum security, render the address as an image server-side.
 
-If overclaim makes you nervous, the [live demo](https://isopach.github.io/mailhider/) runs a regex scan over its own source bytes so you can see exactly what a naive scraper sees.
+If overclaim makes you nervous, the [live demo](https://mailhider.isopach.dev/) runs a regex scan over its own source bytes so you can see exactly what a naive scraper sees.
 
 <br/>
 

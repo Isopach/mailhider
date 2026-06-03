@@ -37,7 +37,7 @@ Honest about what it does NOT do: it will not stop a targeted attacker (the deco
 
 Zero runtime dependencies, ~1 KB minified, works as a `<script>` tag, an ES module, or a CLI (`npx mailhider hello@example.com`). MIT.
 
-- Live demo (runs a regex scan over its own source so you can see exactly what a scraper sees): https://isopach.github.io/mailhider/
+- Live demo (runs a regex scan over its own source so you can see exactly what a scraper sees): https://mailhider.isopach.dev/
 - Repo: https://github.com/isopach/mailhider
 - npm: https://www.npmjs.com/package/mailhider
 
@@ -53,7 +53,7 @@ Happy to answer anything.
 
 ## Pre-launch checklist
 
-- [ ] Demo is live at `https://isopach.github.io/mailhider/` (or update the URL in the body if you host it elsewhere — e.g. `mailhider.isopach.dev`).
+- [ ] Demo is live at https://mailhider.isopach.dev/ — confirm the four cards render and the "Scraper found:" lines populate (DNS hiccups or unpkg cache lag would show empty cards).
 - [ ] npm page renders the new README cleanly. Publish a patch bump if the README on the registry is still the old one — npm only updates the rendered README on publish.
 - [ ] GitHub repo has the description filled in, topics added (`email`, `privacy`, `anti-spam`, `static-site`, `jamstack`), and the latest release tagged.
 - [ ] You are at a keyboard for the next 2–3 hours after posting. Replies in the first hour drive ranking more than upvotes do.
