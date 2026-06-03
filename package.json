@@ -76,7 +76,7 @@
     }
   },
   "bin": {
-    "mailhider": "./dist/cli.js"
+    "mailhider": "dist/cli.js"
   },
   "files": [
     "dist/**/*.js",
