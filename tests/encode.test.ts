@@ -77,4 +77,34 @@ describe('obfuscate', () => {
     expect(() => obfuscate('@nostart')).toThrow();
     expect(() => obfuscate('noend@')).toThrow();
   });
+
+  it('rejects inputs that would be unsafe in a mailto: URL', () => {
+    // Newlines / CRLF (header-injection territory if interpolated into mailto:)
+    expect(() => obfuscate('user\n@example.com')).toThrow();
+    expect(() => obfuscate('user@exa\r\nmple.com')).toThrow();
+    // Multiple @ signs
+    expect(() => obfuscate('a@b@example.com')).toThrow();
+    // Whitespace
+    expect(() => obfuscate('user name@example.com')).toThrow();
+    expect(() => obfuscate('user@exa mple.com')).toThrow();
+    expect(() => obfuscate('  spaced@example.com  ')).toThrow();
+    // Missing TLD
+    expect(() => obfuscate('user@localhost')).toThrow();
+    // Domain starting with a dot or hyphen
+    expect(() => obfuscate('user@.com')).toThrow();
+    expect(() => obfuscate('user@-bad.com')).toThrow();
+    // Non-string input
+    expect(() => obfuscate(undefined as unknown as string)).toThrow();
+    expect(() => obfuscate(42 as unknown as string)).toThrow();
+  });
+
+  it('error message does not echo the offending input back', () => {
+    // Don't help an attacker probe error-message reflection by including
+    // their payload verbatim.
+    try {
+      obfuscate('payload-with-marker-XYZ123');
+    } catch (e) {
+      expect((e as Error).message).not.toContain('XYZ123');
+    }
+  });
 });

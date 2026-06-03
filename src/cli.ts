@@ -88,8 +88,9 @@ async function main(): Promise<void> {
   }
 
   if (args.version) {
-    // package.json is read at build time by tsup if we inline it; for now hardcode.
-    console.log('mailhider 0.1.0');
+    // Kept in sync with package.json#version manually on release; consider
+    // inlining via tsup `define` if release cadence picks up.
+    console.log('mailhider 0.2.0');
     process.exit(0);
   }
 

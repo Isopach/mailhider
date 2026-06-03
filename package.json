@@ -1,6 +1,6 @@
 {
   "name": "mailhider",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Hide email addresses on the web so scrapers can't read them. Zero runtime dependencies, click-to-reveal mode, ~1 KB.",
   "keywords": [
     "email",
@@ -13,7 +13,18 @@
     "hide-email",
     "mailhide",
     "email-hider",
-    "spam-protection"
+    "spam-protection",
+    "contact-form",
+    "static-site",
+    "jamstack",
+    "jekyll",
+    "hugo",
+    "astro",
+    "eleventy",
+    "11ty",
+    "cloudflare-pages",
+    "github-pages",
+    "gdpr"
   ],
   "homepage": "https://github.com/isopach/mailhider",
   "repository": {
@@ -34,16 +45,35 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./browser": {
-      "types": "./dist/browser.d.ts",
-      "import": "./dist/browser.js",
-      "require": "./dist/browser.cjs"
+      "import": {
+        "types": "./dist/browser.d.ts",
+        "default": "./dist/browser.js"
+      },
+      "require": {
+        "types": "./dist/browser.d.cts",
+        "default": "./dist/browser.cjs"
+      }
     },
-    "./runtime": "./dist/runtime.js"
+    "./runtime": {
+      "import": {
+        "types": "./dist/runtime.d.ts",
+        "default": "./dist/runtime.js"
+      },
+      "require": {
+        "types": "./dist/runtime.d.cts",
+        "default": "./dist/runtime.cjs"
+      }
+    }
   },
   "bin": {
     "mailhider": "./dist/cli.js"

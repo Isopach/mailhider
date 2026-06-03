@@ -40,6 +40,16 @@ export interface ObfuscateOptions {
 
 const DEFAULT_CLASS = 'mh-email';
 
+/**
+ * Pragmatic email validation. Not RFC 5322 perfect (which would require quoted
+ * local parts, IP-literal domains, etc.) but rejects the inputs that would
+ * cause real problems when interpolated into `mailto:` URLs and `data-*`
+ * attributes: whitespace, newlines/CRLF, control characters, multiple `@`s,
+ * empty local or domain, missing TLD. Covers ~all addresses used in practice
+ * (alphanumeric local + `._%+-`, dotted domains, any TLD length ≥ 1).
+ */
+const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
+
 function reverse(s: string): string {
   return s.split('').reverse().join('');
 }
@@ -84,10 +94,13 @@ function bracketFallback(user: string, domain: string): string {
  *   // → '<span class="mh-email" data-u="ih" data-d="moc.elpmaxe" data-mh-mode="click">Show email</span>'
  */
 export function obfuscate(email: string, options: ObfuscateOptions = {}): string {
-  const at = email.indexOf('@');
-  if (at < 1 || at === email.length - 1) {
-    throw new Error(`mailhider: invalid email "${email}"`);
+  if (typeof email !== 'string' || !EMAIL_RE.test(email)) {
+    // Keep the offending value out of the message if it might contain control
+    // characters or excessive length (don't help an attacker who's piping
+    // untrusted input into obfuscate() to probe error-message echo).
+    throw new Error('mailhider: invalid email address');
   }
+  const at = email.indexOf('@');
   const user = email.slice(0, at);
   const domain = email.slice(at + 1);
 
@@ -135,7 +148,12 @@ export function decode(html: string): string | null {
  */
 export function hydrate(root: Document | HTMLElement = document, className = DEFAULT_CLASS): number {
   let count = 0;
-  const els = root.querySelectorAll<HTMLElement>(`.${className}`);
+  // Use getElementsByClassName instead of querySelectorAll(`.${className}`) so
+  // arbitrary class strings (containing CSS metacharacters, spaces, etc.)
+  // don't break selector parsing or open up selector-injection edge cases.
+  // The live HTMLCollection is snapshotted to an array because we mutate the
+  // DOM (replacing innerHTML, appending anchors) while iterating.
+  const els = Array.from(root.getElementsByClassName(className)) as HTMLElement[];
   els.forEach((el) => {
     if (el.dataset.mhDecoded) return;
     const u = (el.dataset.u || '').split('').reverse().join('');

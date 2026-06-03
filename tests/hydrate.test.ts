@@ -82,4 +82,21 @@ describe('hydrate', () => {
     hydrate(document);
     expect(document.body.innerHTML).toContain('mailto:secret@target.com');
   });
+
+  it('handles class names containing CSS metacharacters without throwing', () => {
+    // querySelectorAll(`.${className}`) would have thrown SyntaxError on these.
+    // getElementsByClassName treats the string as an opaque class name,
+    // so unusual but legal HTML class values still work.
+    const cls = 'weird:class.with[meta]chars';
+    document.body.innerHTML = `<span class="${cls}" data-u="ih" data-d="moc.elpmaxe"></span>`;
+    expect(() => hydrate(document, cls)).not.toThrow();
+    expect(document.querySelector('a')?.getAttribute('href')).toBe('mailto:hi@example.com');
+  });
+
+  it('returns zero (not throws) for an empty class name', () => {
+    document.body.innerHTML = obfuscate('hi@example.com');
+    expect(() => hydrate(document, '')).not.toThrow();
+    // No element has an empty class, so nothing is decoded.
+    expect(hydrate(document, '')).toBe(0);
+  });
 });
